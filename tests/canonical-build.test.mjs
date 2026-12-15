@@ -13,7 +13,7 @@ function build(site = 'https://nassaunights.com') {
   writeFileSync(join(dir, 'dist/index.html'), '<html><head><title>Nassau Nights</title></head><body><div id="root"></div></body></html>');
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', `
     globalThis.fetch = async url => ({ ok: true, json: async () => url.includes('/venues?')
-      ? [{slug:'bon-vivants',updated_at:'2026-10-18'}]
+      ? [{slug:'bon-vivants',updated_at:'2026-10-18'}, {slug:'ghost-lounge'}, {slug:'playaz-hookah-lounge-restaurant-bar'}]
       : [{id:'f41cbf5d-39e5-4935-8b4c-f9f090c71287',updated_at:'2026-10-18'}] });
     await import(${JSON.stringify(script)});
   `], {cwd:dir, encoding:'utf8', env:{...process.env, SITE_URL:site, VITE_SUPABASE_URL:'https://fixture.invalid', VITE_SUPABASE_ANON_KEY:'fixture-only'}});
@@ -26,7 +26,7 @@ test('each sitemap page has one matching initial-HTML canonical; fallback is unt
     assert.equal(run.status, 0, run.stderr);
     const xml = readFileSync(join(dir,'dist/sitemap.xml'),'utf8');
     const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
-    assert.equal(urls.length, 7);
+    assert.equal(urls.length, 9);
     for (const url of urls) {
       const path = new URL(url).pathname;
       const html = readFileSync(join(dir, 'dist', path === '/' ? '' : path.slice(1), 'index.html'),'utf8');
@@ -41,4 +41,17 @@ test('conflicting SITE_URL fails before publishing mismatched canonicals', () =>
   const {dir,run} = build('https://www.nassaunights.com');
   try { assert.notEqual(run.status,0); assert.match(run.stderr,/official canonical origin/); }
   finally { rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('only Playaz and Ghost Lounge receive tailored initial-HTML titles', () => {
+  const {dir,run} = build();
+  try {
+    assert.equal(run.status, 0, run.stderr);
+    const title = (path) => readFileSync(join(dir, 'dist', path), 'utf8').match(/<title>([^<]*)<\/title>/)?.[1];
+    assert.equal(title('v/playaz-hookah-lounge-restaurant-bar/index.html'), 'Playaz Hookah Lounge | Fish Fry, Nassau | Nassau Nights');
+    assert.equal(title('v/ghost-lounge/index.html'), 'Ghost Lounge | Centerville, Nassau | Nassau Nights');
+    assert.equal(title('v/bon-vivants/index.html'), 'Nassau Nights');
+    assert.equal(title('events/index.html'), 'Nassau Nights');
+    assert.equal(title('spa.html'), 'Nassau Nights');
+  } finally { rmSync(dir,{recursive:true,force:true}); }
 });
