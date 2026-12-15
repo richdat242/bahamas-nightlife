@@ -32,6 +32,7 @@ test('each sitemap page has one matching initial-HTML canonical; fallback is unt
       const html = readFileSync(join(dir, 'dist', path === '/' ? '' : path.slice(1), 'index.html'),'utf8');
       assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m=>m[1]), [url]);
     }
+    assert.ok(readFileSync(join(dir, 'dist/events/index.html'), 'utf8').includes('<title>Nassau Events Tonight &amp; This Weekend | NassauNights</title>'));
     assert.doesNotMatch(readFileSync(join(dir,'dist/spa.html'),'utf8'), /rel="canonical"/);
     assert.match(readFileSync(join(dir,'dist/robots.txt'),'utf8'), /Sitemap: https:\/\/nassaunights.com\/sitemap.xml/);
   } finally { rmSync(dir,{recursive:true,force:true}); }

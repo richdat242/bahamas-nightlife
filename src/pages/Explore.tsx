@@ -8,7 +8,7 @@ import { DAY_NAMES, isOpenNow, todayIndex } from '@/lib/hours';
 import { pinStyleFor } from '@/lib/markers';
 import { hasLocation, isFeatured, priceLabel, type Venue } from '@/lib/types';
 import { buzzScore, useActivity } from '@/lib/activity';
-import { compareEvents, eventNextStart, isEventEnded, isEventLive, isEventSoon } from '@/lib/events';
+import { compareEvents, eventNextStart, isEventEnded, isEventLive, isEventTonight } from '@/lib/events';
 import { useNow } from '@/lib/useNow';
 import { useSiteTheme } from '@/lib/theme';
 import { supabaseConfigured } from '@/lib/supabase';
@@ -180,7 +180,7 @@ function LiveBoard({ venues, counts, now }: { venues: Venue[]; counts: [string, 
     .filter((v) => (activity[v.id]?.live_count ?? 0) > 0)
     .sort((a, b) => buzzScore(activity[b.id]) - buzzScore(activity[a.id]))
     .slice(0, 5);
-  const tonight = events.filter((e) => isEventSoon(e, now)).sort(compareEvents(now)).slice(0, 5);
+  const tonight = events.filter((e) => isEventTonight(e, now)).sort(compareEvents(now)).slice(0, 5);
 
   let title = 'Busy right now';
   let rows: ReactNode;
@@ -295,7 +295,7 @@ export default function Explore() {
         .slice(0, 10),
     [venues, activity],
   );
-  const tonight = useMemo(() => events.filter((e) => isEventSoon(e, now)).sort(compareEvents(now)), [events, now]);
+  const tonight = useMemo(() => events.filter((e) => isEventTonight(e, now)).sort(compareEvents(now)), [events, now]);
   const upcoming = useMemo(() => events.filter((e) => !isEventEnded(e, now)).sort(compareEvents(now)), [events, now]);
   const fresh = useMemo(() => [...venues].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 10), [venues]);
   const countBy = (pick: (r: Venue) => string[]) => {
