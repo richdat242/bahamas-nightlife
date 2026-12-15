@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import { ArrowLeft, CalendarHeart, Camera, Clock, ExternalLink, Globe, ImageOff, AtSign, ThumbsUp, Map as MapIcon, MapPin, Martini, MessageSquarePlus, Navigation, Phone, Radio, Share2, Star, UtensilsCrossed, Route } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useDirectory } from '@/lib/directory';
+import { venueSearchTitle } from '@/lib/venue-search-titles.mjs';
 import { DAY_NAMES, dayLabel, hasHours, todayIndex } from '@/lib/hours';
 import { directionsUrl } from '@/lib/geo';
 import { pinIcon, pinStyleFor, TILE_ATTRIBUTION, TILE_URL } from '@/lib/markers';
@@ -102,7 +103,7 @@ export default function VenuePage() {
   }, [slug]);
 
   useEffect(() => {
-    if (r) document.title = `${r.name} — Nassau Nights`;
+    if (r) document.title = venueSearchTitle(r.slug) ?? `${r.name} — Nassau Nights`;
     return () => {
       document.title = 'Nassau Nights — Bars, clubs & events in Nassau';
     };
