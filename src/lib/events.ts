@@ -7,6 +7,7 @@
 // start_date, which for a long-running weekly night is months in the past.
 
 import { DAY_NAMES, dayLabel, formatTime, hasHours, nassauClock, openState, timeToMinutes, todayIndex, type WeeklyHours } from './hours';
+import { isNassauTonight } from './tonight.mjs';
 import type { NightEvent, Venue } from './types';
 
 const DAY_MS = 86_400_000;
@@ -76,6 +77,11 @@ export function isEventSoon(e: NightEvent, now = Date.now(), hours = 18) {
   return eventNextStart(e, now) - now <= hours * 3600_000;
 }
 
+/** Shared by the homepage count and Events filter; already-live sessions stay visible. */
+export function isEventTonight(e: NightEvent, now = Date.now()) {
+  return isEventLive(e, now) || isNassauTonight(eventNextStart(e, now), now);
+}
+
 /** Where the event is: its own pin, else its venue's. */
 export function eventPosition(e: NightEvent, venue: Venue | undefined): { lat: number; lng: number } | null {
   if (typeof e.lat === 'number' && typeof e.lng === 'number') return { lat: e.lat, lng: e.lng };
@@ -120,6 +126,7 @@ export function eventWhen(e: NightEvent, now = Date.now()): string {
     if (!next) return end ? `${pattern} · ${tail}` : pattern;
     const at = next.opensAt ? formatTime(next.opensAt) : time(new Date(next.at));
     if (nassauDay(next.at) === today) return `Tonight · ${at} · ${tail}`;
+    if (isNassauTonight(next.at, now)) return `After midnight · ${at} · ${tail}`;
     if (nassauDay(next.at) === tomorrow) return `Tomorrow · ${at} · ${tail}`;
     if (start.getTime() - now > 6 * DAY_MS) return `${pattern} from ${date(start)} · ${at}`;
     return end ? `${pattern} · ${at} · ${tail}` : `${pattern} · ${at}`;
@@ -137,6 +144,7 @@ export function eventWhen(e: NightEvent, now = Date.now()): string {
 
   const startT = start.getTime();
   if (nassauDay(startT) === today) return `Tonight · ${time(start)}`;
+  if (isNassauTonight(startT, now)) return `After midnight · ${time(start)}`;
   if (nassauDay(startT) === tomorrow) return `Tomorrow · ${time(start)}`;
   if (startT - now < 6 * DAY_MS) return `${fmt(start, { weekday: 'long' })} · ${time(start)}`;
   return `${fmt(start, { weekday: 'short', month: 'short', day: 'numeric' })} · ${time(start)}`;

@@ -14,6 +14,7 @@ import { useFavorites } from '@/lib/favorites';
 import { NEW_PROVIDENCE, formatDistance } from '@/lib/geo';
 import { nassauClock } from '@/lib/hours';
 import { TILE_ATTRIBUTION, TILE_URL } from '@/lib/markers';
+import { trackPlanTap } from '@/lib/planAnalytics';
 import { canNativeShare, shareLink } from '@/lib/share';
 import {
   autoStops, bestOrder, candidates, formatClock, googleMapsUrl, isLongLeg, MAX_CUSTOM_STOPS, minutesLabel, nassauTime, nightOptions, planCrawl,
@@ -244,7 +245,7 @@ export default function CrawlPage() {
   // The plan's own address (the URL carries the whole plan).
   const shareUrl = `${window.location.origin}/crawl?${params.toString()}`;
   const copyLink = async () => {
-    if ((await shareLink(shareUrl, 'Our bar crawl — Nassau Nights')) !== 'copied') return;
+    if ((await shareLink(shareUrl, 'Our bar crawl — Nassau Nights', 'crawl')) !== 'copied') return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -283,6 +284,7 @@ export default function CrawlPage() {
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
       <a
         href={googleMapsUrl(plan, origin)}
+        onClick={() => trackPlanTap('directions_click', 'crawl')}
         target="_blank"
         rel="noreferrer"
         className={`${canNativeShare() ? '' : 'sm:col-span-2 '}inline-flex items-center justify-center gap-2 py-3 rounded-2xl bg-sky-400/10 border border-sky-400/30 text-sky-100 font-extrabold text-sm hover:border-sky-400/60`}
