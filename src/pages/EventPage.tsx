@@ -16,6 +16,7 @@ import { EventArt, LiveTag } from '@/components/EventCard';
 import { EmptyState, HeatBadge, SafeImg, Spinner } from '@/components/ui';
 import { Lightbox } from '@/components/Lightbox';
 import { MediaStill, toLightbox } from '@/components/Media';
+import { trackPlanTap } from '@/lib/planAnalytics';
 import { shareLink } from '@/lib/share';
 
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
@@ -111,7 +112,7 @@ export default function EventPage() {
 
   const share = async () => {
     // The page itself is the link: if the clipboard is refused, the address bar still has it.
-    if ((await shareLink(window.location.href.split('?')[0], e.title)) === 'copied') {
+    if ((await shareLink(window.location.href.split('?')[0], e.title, 'event_page')) === 'copied') {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     }
@@ -165,6 +166,7 @@ export default function EventPage() {
             {pos && (
               <a
                 href={directionsUrl(pos.lat, pos.lng)}
+                onClick={() => trackPlanTap('directions_click', 'event_page')}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-sky-400/10 border border-sky-400/25 text-sky-200 font-extrabold text-sm hover:border-sky-400/50"
@@ -183,6 +185,7 @@ export default function EventPage() {
             {e.ticket_url && (
               <a
                 href={ticketHref(e.ticket_url)}
+                onClick={() => trackPlanTap('ticket_click', 'event_page')}
                 target="_blank"
                 rel="noreferrer"
                 className="col-span-2 flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-brand-500 to-glow-500 text-white font-extrabold text-sm glow-brand hover:brightness-110"
