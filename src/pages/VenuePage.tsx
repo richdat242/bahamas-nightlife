@@ -21,6 +21,7 @@ import { TabBar } from '@/components/TabBar';
 import { LikeSignInPrompt, MenuSections, useMenuLikes } from '@/components/MenuList';
 import { PopularTimes } from '@/components/PopularTimes';
 import { EventCard } from '@/components/EventCard';
+import { trackPlanTap } from '@/lib/planAnalytics';
 import { shareLink } from '@/lib/share';
 
 // 'menu' is the drinks menu (its URL, ?tab=menu, predates the food menu).
@@ -145,7 +146,7 @@ export default function VenuePage() {
 
   const share = async () => {
     // The page itself is the link: if the clipboard is refused, the address bar still has it.
-    if ((await shareLink(window.location.href.split('?')[0], r.name)) === 'copied') {
+    if ((await shareLink(window.location.href.split('?')[0], r.name, 'venue_page')) === 'copied') {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     }
@@ -278,7 +279,7 @@ export default function VenuePage() {
               </a>
             )}
             {hasLocation(r) && (
-              <a href={directionsUrl(r.lat, r.lng)} target="_blank" rel="noreferrer" className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-4 py-3 rounded-2xl bg-sky-400/10 border border-sky-400/25 text-sky-200 font-extrabold text-sm hover:border-sky-400/50">
+              <a href={directionsUrl(r.lat, r.lng)} onClick={() => trackPlanTap('directions_click', 'venue_page')} target="_blank" rel="noreferrer" className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-4 py-3 rounded-2xl bg-sky-400/10 border border-sky-400/25 text-sky-200 font-extrabold text-sm hover:border-sky-400/50">
                 <Navigation className="w-5 h-5" /> Directions
               </a>
             )}
@@ -421,7 +422,7 @@ export default function VenuePage() {
                   )}
                   <p className="text-sm font-semibold text-white">{r.address || r.area || 'Address not listed yet'}</p>
                   {hasLocation(r) && (
-                    <a href={directionsUrl(r.lat, r.lng)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 mt-2 text-sm font-extrabold text-brand-300 hover:text-night-100">
+                    <a href={directionsUrl(r.lat, r.lng)} onClick={() => trackPlanTap('directions_click', 'venue_page')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 mt-2 text-sm font-extrabold text-brand-300 hover:text-night-100">
                       Get directions <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}

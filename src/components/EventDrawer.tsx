@@ -35,7 +35,7 @@ export function EventDrawer({
       footer={
         e && (
           <>
-            {pos && <DirectionsTile lat={pos.lat} lng={pos.lng} location={location} />}
+            {pos && <DirectionsTile lat={pos.lat} lng={pos.lng} location={location} surface="event_map" />}
             <Link to={`/events/${e.id}`} className={primaryAction}>
               Event details <ChevronRight className="w-5 h-5" />
             </Link>

@@ -5,6 +5,7 @@ import { X, MapPin, Navigation, Phone, ChevronRight, Star, Clock, PartyPopper } 
 import { FavoriteButton } from './FavoriteButton';
 import type { NightEvent, Venue } from '@/lib/types';
 import { isFeatured } from '@/lib/types';
+import { trackPlanTap } from '@/lib/planAnalytics';
 import { directionsUrl, formatDistance, getDistance } from '@/lib/geo';
 import { dayLabel, hasHours, todayIndex } from '@/lib/hours';
 import { useActivity } from '@/lib/activity';
@@ -132,11 +133,12 @@ export function DraggableSheet({
 }
 
 /** Footer tiles shared by the venue and event drawers. */
-export function DirectionsTile({ lat, lng, location }: { lat: number; lng: number; location: UserLocation | null }) {
+export function DirectionsTile({ lat, lng, location, surface = 'venue_map' }: { lat: number; lng: number; location: UserLocation | null; surface?: 'event_map' | 'venue_map' }) {
   const distance = location ? getDistance(location.lat, location.lng, lat, lng) : null;
   return (
     <a
       href={directionsUrl(lat, lng)}
+      onClick={() => trackPlanTap('directions_click', surface)}
       target="_blank"
       rel="noreferrer"
       className="flex flex-col items-center justify-center px-3 rounded-2xl bg-sky-400/10 border border-sky-400/25 min-w-[76px] hover:border-sky-400/50"
