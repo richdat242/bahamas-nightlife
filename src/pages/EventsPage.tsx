@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarHeart, CalendarPlus, Map as MapIcon } from 'lucide-react';
 import { useDirectory } from '@/lib/directory';
-import { compareEvents, eventNextStart, isEventEnded, isEventLive, isEventSoon } from '@/lib/events';
+import { compareEvents, eventNextStart, isEventEnded, isEventLive, isEventTonight } from '@/lib/events';
 import { supabaseConfigured } from '@/lib/supabase';
+import { EVENTS_SEARCH_TITLE } from '@/lib/tonight.mjs';
 import { useNow } from '@/lib/useNow';
 import type { NightEvent } from '@/lib/types';
 import { EventCard } from '@/components/EventCard';
@@ -33,6 +34,12 @@ function Group({ title, eyebrow, events, now }: { title: string; eyebrow?: strin
 export default function EventsPage() {
   const { events, loading } = useDirectory();
   const now = useNow();
+  useEffect(() => {
+    document.title = EVENTS_SEARCH_TITLE;
+    return () => {
+      document.title = 'Nassau Nights — Bars, clubs & events in Nassau';
+    };
+  }, []);
   // ?range=tonight|week|featured, so other pages (the Explore stats) can link to a view.
   const [params, setParams] = useSearchParams();
   const fromUrl = params.get('range');
@@ -41,11 +48,11 @@ export default function EventsPage() {
 
   const groups = useMemo(() => {
     let list = events.filter((e) => !isEventEnded(e, now)).sort(compareEvents(now));
-    if (range === 'tonight') list = list.filter((e) => isEventSoon(e, now));
+    if (range === 'tonight') list = list.filter((e) => isEventTonight(e, now));
     if (range === 'week') list = list.filter((e) => eventNextStart(e, now) - now < WEEK_MS);
     if (range === 'featured') list = list.filter((e) => e.is_featured);
     const live = list.filter((e) => isEventLive(e, now));
-    const tonight = list.filter((e) => !isEventLive(e, now) && isEventSoon(e, now));
+    const tonight = list.filter((e) => !isEventLive(e, now) && isEventTonight(e, now));
     const week = list.filter((e) => !live.includes(e) && !tonight.includes(e) && eventNextStart(e, now) - now < WEEK_MS);
     const later = list.filter((e) => !live.includes(e) && !tonight.includes(e) && !week.includes(e));
     return { live, tonight, week, later, total: list.length };

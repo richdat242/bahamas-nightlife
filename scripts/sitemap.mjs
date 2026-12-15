@@ -10,6 +10,7 @@
 // set it to the property you add in Google Search Console.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { EVENTS_SEARCH_TITLE } from '../src/lib/tonight.mjs';
 
 // Local builds: pick up .env / .env.local like Vite does (CI passes real env vars).
 for (const file of ['.env', '.env.local']) {
@@ -101,5 +102,6 @@ for (const { loc } of urls) {
   }
   const dir = loc === '/' ? 'dist' : `dist${loc}`;
   mkdirSync(dir, { recursive: true });
-  writeFileSync(`${dir}/index.html`, shell.replace('</head>', `    <link rel="canonical" href="${SITE}${loc}" />\n  </head>`));
+  const page = loc === '/events' ? shell.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(EVENTS_SEARCH_TITLE)}</title>`) : shell;
+  writeFileSync(`${dir}/index.html`, page.replace('</head>', `    <link rel="canonical" href="${SITE}${loc}" />\n  </head>`));
 }
