@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { classifyPromotion } from './promotion-classifier.mjs';
+const req={listingId:'venue-a',placementType:'home_vip_list',now:100,complete:true,campaigns:[]};
+const paid={campaignId:'sponsor-a',listingId:'venue-a',placementType:'home_vip_list',status:'active',paid:true,startsAt:100,endsAt:200};
+const expect=(overrides,value)=>assert.deepEqual(classifyPromotion({...req,...overrides}),value);
+test('editorial featured listing remains organic even if featured flag is true',()=>expect({is_featured:true},{promotion_type:'organic'}));
+test('active and correctly scoped paid placement identifies campaign',()=>expect({campaigns:[paid]},{promotion_type:'paid',campaign_id:'sponsor-a'}));
+test('another placement or listing cannot inherit a paid label',()=>expect({campaigns:[{...paid,placementType:'home_all_spots'},{...paid,listingId:'venue-b'}]},{promotion_type:'organic'}));
+test('future, expired, paused, cancelled and unpaid entitlements are not paid',()=>{for(const c of [{...paid,startsAt:101},{...paid,startsAt:0,endsAt:100},{...paid,status:'paused'},{...paid,status:'cancelled'},{...paid,paid:false}]) expect({campaigns:[c]},{promotion_type:'organic'});});
+test('incomplete lookup, missing data, malformed active campaign and conflicting campaigns are unknown',()=>{for(const c of [{complete:false},{campaigns:null},{campaigns:[{...paid,campaignId:''}]},{campaigns:[paid,{...paid,campaignId:'sponsor-b'}]}])expect(c,{promotion_type:'unknown'});});
